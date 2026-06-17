@@ -1,0 +1,17 @@
+# 聊天数据（含隐私内容，不要上传）
+*.json
+*.csv
+
+# 分析脚本
+*.py
+_export_index.json
+
+# 微信解密工具
+wechat-decrypt/
+
+# 方案文档
+*.md
+
+# 系统文件
+.DS_Store
+Thumbs.db

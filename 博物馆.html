@@ -1,0 +1,2633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>鹈鹕镇博物馆</title>
+<style>
+/* ===== Pixel Font ===== */
+@font-face {
+  font-family: 'Zpix';
+  src: url('https://cdn.jsdelivr.net/npm/zpix@3.2.1/dist/Zpix.woff2') format('woff2');
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --brown: #6B4226;
+  --brown-light: #8B6914;
+  --wood: #A0724A;
+  --wood-light: #C4A35A;
+  --cream: #F5E6C8;
+  --stone: #8B8B8B;
+  --stone-dark: #5C5C5C;
+  --dark: #2C1810;
+  --gold: #FFD700;
+  --gold-dark: #B8960F;
+  --red: #C0504D;
+  --green: #6B8E4E;
+  --blue: #4A7AAD;
+  --display-bg: #3E2723;
+  --display-glass: rgba(180, 200, 220, 0.15);
+  --pixel-border: 3px;
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: 'Zpix', 'PingFang SC', 'Microsoft YaHei', monospace;
+  background: #2C1810;
+  min-height: 100vh;
+  color: #F5E6C8;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  image-rendering: pixelated;
+}
+
+/* ===== SCREENS ===== */
+.screen {
+  display: none;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.screen.active { display: flex; flex-direction: column; }
+
+/* ===== LOADING SCREEN ===== */
+#loadingScreen {
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #3E2723 0%, #1A0F08 100%);
+}
+
+.loading-junimo {
+  font-size: 3rem;
+  animation: junimoBounce 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes junimoBounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-20px); }
+}
+
+.loading-title {
+  font-size: 1.6rem;
+  color: var(--gold);
+  letter-spacing: 4px;
+  margin-top: 20px;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+}
+
+.loading-title span {
+  display: inline-block;
+  opacity: 0;
+  animation: letterIn 0.5s steps(1) forwards;
+}
+
+@keyframes letterIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.loading-bar-outer {
+  width: 180px;
+  height: 12px;
+  background: var(--display-bg);
+  border: 2px solid var(--wood);
+  margin-top: 24px;
+  position: relative;
+}
+
+.loading-bar-inner {
+  height: 100%;
+  background: var(--gold);
+  width: 0%;
+  transition: width 0.3s steps(10);
+}
+
+.loading-hint {
+  font-size: 0.7rem;
+  color: var(--wood-light);
+  margin-top: 10px;
+  opacity: 0.7;
+}
+
+/* ===== LOBBY SCREEN ===== */
+#lobbyScreen {
+  background: linear-gradient(180deg, #2C1810 0%, #4A2A15 20%, #5C3D2E 50%, #4A2A15 80%, #2C1810 100%);
+  padding: 20px 16px;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.lobby-header {
+  text-align: center;
+  padding: 30px 0 20px;
+}
+
+.lobby-museum-icon {
+  font-size: 3.5rem;
+  display: block;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5));
+}
+
+.lobby-title {
+  font-size: 1.8rem;
+  color: var(--gold);
+  letter-spacing: 6px;
+  margin-top: 8px;
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.5);
+}
+
+.lobby-subtitle {
+  font-size: 0.75rem;
+  color: var(--wood-light);
+  margin-top: 6px;
+  line-height: 1.6;
+}
+
+.lobby-progress {
+  background: var(--display-bg);
+  border: var(--pixel-border) solid var(--wood);
+  padding: 14px 16px;
+  margin: 10px 0 24px;
+}
+
+.lobby-progress-label {
+  font-size: 0.7rem;
+  color: var(--wood-light);
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.lobby-progress-track {
+  height: 14px;
+  background: #1A0F08;
+  border: 2px solid var(--stone-dark);
+  position: relative;
+}
+
+.lobby-progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--gold) 0px, var(--gold-dark) 8px, var(--gold) 16px);
+  width: 0%;
+  transition: width 0.5s steps(15);
+}
+
+/* Hall cards in lobby */
+.hall-card {
+  background: var(--display-bg);
+  border: 3px solid var(--wood);
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.hall-card:hover, .hall-card:active {
+  border-color: var(--gold);
+  transform: scale(1.01);
+}
+
+.hall-card.completed { border-color: var(--gold); }
+
+.hall-card-inner {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  gap: 14px;
+}
+
+.hall-card-icon {
+  font-size: 2.5rem;
+  flex-shrink: 0;
+  width: 56px;
+  text-align: center;
+  image-rendering: pixelated;
+}
+
+.hall-card-info { flex: 1; }
+
+.hall-card-name {
+  font-size: 1rem;
+  color: var(--cream);
+  letter-spacing: 2px;
+}
+
+.hall-card-subtitle {
+  font-size: 0.65rem;
+  color: var(--wood-light);
+  margin-top: 2px;
+}
+
+.hall-card-count {
+  font-size: 0.65rem;
+  color: var(--gold);
+  margin-top: 6px;
+}
+
+.hall-card-arrow {
+  font-size: 1.2rem;
+  color: var(--wood-light);
+  flex-shrink: 0;
+}
+
+/* ===== HALL INTERIOR SCREEN ===== */
+#hallScreen {
+  background: linear-gradient(180deg, #2C1810 0%, #4A2A15 15%, #5C3D2E 50%, #4A2A15 85%, #2C1810 100%);
+  padding: 20px 16px;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.hall-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--wood-light);
+  cursor: pointer;
+  padding: 8px 0;
+  letter-spacing: 1px;
+}
+
+.hall-interior-title {
+  text-align: center;
+  font-size: 1.3rem;
+  color: var(--gold);
+  letter-spacing: 3px;
+  margin: 8px 0 4px;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+}
+
+.hall-interior-subtitle {
+  text-align: center;
+  font-size: 0.65rem;
+  color: var(--wood-light);
+  margin-bottom: 16px;
+}
+
+.hall-interior-progress {
+  font-size: 0.7rem;
+  color: var(--wood-light);
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+/* Display case grid */
+.display-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.display-case {
+  aspect-ratio: 1 / 1;
+  background: #1A0F08;
+  border: 3px solid var(--stone-dark);
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.display-case::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, rgba(180,200,220,0.12) 0%, transparent 50%, rgba(180,200,220,0.06) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.display-case.full-width {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  height: 80px;
+}
+
+.display-case.breathing {
+  animation: caseBreathe 2.5s ease-in-out infinite;
+}
+
+@keyframes caseBreathe {
+  0%, 100% { border-color: var(--stone-dark); box-shadow: 0 0 0 rgba(255,215,0,0); }
+  50% { border-color: rgba(255,215,0,0.25); box-shadow: 0 0 8px rgba(255,215,0,0.1); }
+}
+
+.display-case.donated {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(255,215,0,0.25);
+  background: #1A1508;
+}
+
+.display-case.donated::after {
+  content: '✦';
+  position: absolute;
+  top: 6px; right: 8px;
+  font-size: 0.6rem;
+  color: var(--gold);
+  z-index: 3;
+  animation: sparkle 1.5s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+.display-case .case-id {
+  font-size: 0.55rem;
+  color: var(--stone);
+  letter-spacing: 1px;
+  z-index: 3;
+  position: relative;
+}
+
+.display-case .case-content {
+  z-index: 3;
+  position: relative;
+  text-align: center;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+}
+
+.case-thumb {
+  width: 65%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border: 2px solid var(--wood);
+  image-rendering: pixelated;
+  background: #1A0F08;
+}
+
+.display-case .case-artifact-icon {
+  font-size: 2rem;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.display-case .case-name {
+  font-size: 0.7rem;
+  color: var(--cream);
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+
+.display-case .case-question {
+  font-size: 1.5rem;
+  color: var(--stone);
+  z-index: 3;
+  position: relative;
+  letter-spacing: 4px;
+}
+
+.display-case .case-mode-icon {
+  font-size: 0.65rem;
+  color: var(--stone);
+  z-index: 3;
+  position: relative;
+  margin-top: 2px;
+}
+
+/* ===== MINI-GAME MODAL OVERLAY ===== */
+.game-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(10, 5, 0, 0.92);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.25s;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.game-box {
+  background: #3E2723;
+  border: 4px solid var(--wood);
+  width: 100%;
+  max-width: 400px;
+  max-height: 88vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 0 0 2px #1A0F08, 0 8px 32px rgba(0,0,0,0.6);
+  animation: gameIn 0.3s steps(8);
+}
+
+@keyframes gameIn {
+  from { transform: scale(0.9) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.game-close {
+  position: absolute;
+  top: 6px; right: 8px;
+  width: 28px; height: 28px;
+  background: var(--dark);
+  color: var(--cream);
+  border: 2px solid var(--wood);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  z-index: 10;
+  text-align: center;
+  line-height: 24px;
+}
+
+.game-header {
+  background: #2C1810;
+  border-bottom: 3px solid var(--wood);
+  padding: 14px 36px 14px 14px;
+}
+
+.game-id {
+  font-size: 0.55rem;
+  color: var(--wood-light);
+  letter-spacing: 1px;
+}
+
+.game-name {
+  font-size: 1rem;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-top: 2px;
+}
+
+.game-body {
+  padding: 16px;
+}
+
+.game-exhibit-img {
+  width: 100%;
+  border: 3px solid var(--wood);
+  margin-bottom: 12px;
+  display: block;
+  image-rendering: pixelated;
+  background: #1A0F08;
+}
+
+.game-desc {
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--cream);
+  margin-bottom: 12px;
+}
+
+/* ===== ARTIFACT DRAG RESULT ===== */
+.artifact-result {
+  text-align: center;
+  padding: 20px 0;
+  display: none;
+}
+
+.artifact-result.show { display: block; animation: fadeIn 0.4s; }
+
+.artifact-pixel-icon {
+  font-size: 4rem;
+  display: block;
+  animation: artifactPop 0.5s steps(8);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(255,215,0,0.5));
+  cursor: grab;
+}
+
+@keyframes artifactPop {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.artifact-name-label {
+  font-size: 0.85rem;
+  color: var(--gold);
+  margin-top: 8px;
+  letter-spacing: 2px;
+}
+
+.drag-hint {
+  font-size: 0.65rem;
+  color: var(--wood-light);
+  margin-top: 12px;
+  animation: pulseText 1.5s ease-in-out infinite;
+}
+
+@keyframes pulseText {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* ===== DROP ZONE ===== */
+.drop-zone {
+  margin-top: 16px;
+  padding: 20px;
+  border: 3px dashed var(--wood);
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--wood-light);
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+
+.drop-zone.active {
+  border-color: var(--gold);
+  background: rgba(255,215,0,0.08);
+  color: var(--gold);
+}
+
+/* ===== GEODE MODE ===== */
+.geode-scene { text-align: center; padding: 16px 0; }
+
+.geode-rock {
+  display: inline-block;
+  font-size: 6rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.geode-rock.shake {
+  animation: geodeShake 0.08s ease-in-out 4;
+}
+
+@keyframes geodeShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px) rotate(-3deg); }
+  75% { transform: translateX(6px) rotate(3deg); }
+}
+
+.geode-rock.crack1 { filter: brightness(1.3); }
+.geode-rock.crack2 { filter: brightness(1.6); }
+.geode-rock.opened {
+  animation: geodeOpen 0.6s steps(6);
+}
+
+@keyframes geodeOpen {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); filter: brightness(2); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+.geode-cracks {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.geode-crack-dot {
+  width: 8px; height: 8px;
+  background: var(--stone-dark);
+  transition: background 0.3s;
+}
+
+.geode-crack-dot.done { background: var(--gold); }
+
+.geode-hint {
+  font-size: 0.7rem;
+  color: var(--wood-light);
+  margin-top: 12px;
+  letter-spacing: 1px;
+}
+
+/* ===== SCRATCH CARD ===== */
+.scratch-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  border: 3px solid var(--wood);
+  overflow: hidden;
+  margin-bottom: 10px;
+  background: #1A0F08;
+}
+
+.scratch-wrap canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  touch-action: none;
+}
+
+.scratch-reveal {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: var(--gold);
+  pointer-events: none;
+}
+
+.scratch-hint-text {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--wood-light);
+  margin-top: 8px;
+  letter-spacing: 1px;
+  animation: pulseText 1.5s ease-in-out infinite;
+}
+
+/* ===== KNOCK ===== */
+.knock-scene { text-align: center; padding: 16px 0; }
+
+.knock-door {
+  display: inline-block;
+  width: 120px; height: 180px;
+  background: linear-gradient(180deg, #5C3D2E 0%, #3E1F0D 100%);
+  border: 4px solid #2C1508;
+  cursor: pointer;
+  position: relative;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.1);
+  image-rendering: pixelated;
+}
+
+.knock-door .door-knob {
+  position: absolute;
+  right: 16px; top: 50%;
+  width: 14px; height: 14px;
+  background: var(--gold);
+  border: 2px solid var(--gold-dark);
+}
+
+.knock-door.shake { animation: doorShake 0.08s ease-in-out 3; }
+
+@keyframes doorShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.knock-door.open { transform: perspective(500px) rotateY(-80deg); transition: transform 0.7s ease-in; }
+
+.knock-hint {
+  font-size: 0.7rem;
+  color: var(--wood-light);
+  margin-top: 12px;
+  letter-spacing: 1px;
+  animation: pulseText 1.5s ease-in-out infinite;
+}
+
+.knock-count-text {
+  font-size: 0.6rem;
+  color: var(--gold);
+  margin-top: 6px;
+}
+
+/* ===== TIMELINE ===== */
+.timeline-wrap { padding: 20px 0 10px; }
+
+.timeline-track {
+  position: relative;
+  height: 10px;
+  background: #1A0F08;
+  border: 2px solid var(--stone-dark);
+  margin: 0 16px;
+}
+
+.timeline-fill {
+  height: 100%;
+  background: var(--gold);
+  width: 0%;
+  transition: width 0.1s;
+}
+
+.timeline-markers {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 16px;
+  position: relative;
+  top: -16px;
+}
+
+.timeline-dot {
+  width: 14px; height: 14px;
+  background: var(--stone-dark);
+  border: 2px solid var(--stone);
+  z-index: 2;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.timeline-dot.reached {
+  background: var(--gold);
+  border-color: var(--gold-dark);
+  box-shadow: 0 0 6px rgba(255,215,0,0.4);
+}
+
+.timeline-dot-label {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.6rem;
+  white-space: nowrap;
+  color: var(--wood-light);
+}
+
+.timeline-thumb {
+  position: absolute;
+  top: -8px;
+  width: 26px; height: 26px;
+  background: var(--wood);
+  border: 3px solid var(--dark);
+  cursor: grab;
+  z-index: 3;
+  transform: translateX(-50%);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  transition: left 0.05s linear;
+}
+
+.timeline-thumb:active { cursor: grabbing; }
+
+.timeline-card {
+  background: rgba(0,0,0,0.2);
+  border: 2px solid rgba(255,255,255,0.08);
+  padding: 12px;
+  margin-top: 24px;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--cream);
+  display: none;
+}
+
+.timeline-card.visible { display: block; animation: fadeIn 0.3s; }
+
+/* ===== QUIZ ===== */
+.quiz-q {
+  font-size: 0.85rem;
+  color: var(--cream);
+  margin-bottom: 12px;
+  line-height: 1.5;
+  letter-spacing: 1px;
+}
+
+.quiz-opts { display: flex; flex-direction: column; gap: 7px; }
+
+.quiz-opt {
+  padding: 12px;
+  background: #2C1810;
+  border: 2px solid var(--wood);
+  cursor: pointer;
+  font-size: 0.78rem;
+  color: var(--cream);
+  transition: all 0.15s;
+  letter-spacing: 1px;
+  font-family: inherit;
+}
+
+.quiz-opt:active { transform: scale(0.97); }
+
+.quiz-opt.correct {
+  background: #1A3018;
+  border-color: var(--green);
+  animation: correctPulse 0.4s;
+}
+
+@keyframes correctPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+.quiz-opt.wrong {
+  background: #301818;
+  border-color: var(--red);
+}
+
+.quiz-hint-text {
+  margin-top: 10px;
+  font-size: 0.7rem;
+  color: var(--gold);
+  display: none;
+  letter-spacing: 1px;
+  padding: 8px;
+  background: rgba(255,215,0,0.08);
+}
+
+/* ===== SHAKE ===== */
+.shake-zone { text-align: center; padding: 20px 0; }
+
+.shake-phone {
+  font-size: 4rem;
+  display: inline-block;
+  image-rendering: pixelated;
+  transition: transform 0.08s;
+}
+
+.shake-bar-outer {
+  height: 10px;
+  background: #1A0F08;
+  border: 2px solid var(--stone-dark);
+  margin-top: 16px;
+  overflow: hidden;
+}
+
+.shake-bar-inner {
+  height: 100%;
+  background: var(--gold);
+  width: 0%;
+  transition: width 0.08s;
+}
+
+/* ===== READ ===== */
+.read-img {
+  width: 100%;
+  border: 3px solid var(--wood);
+  margin-bottom: 12px;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.btn-pixel {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: var(--wood);
+  color: var(--cream);
+  border: 3px solid var(--dark);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  letter-spacing: 2px;
+  transition: all 0.15s;
+}
+
+.btn-pixel:active {
+  background: var(--gold-dark);
+  transform: scale(0.96);
+}
+
+/* ===== EXPLORE ===== */
+.explore-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  border: 3px solid var(--wood);
+  overflow: hidden;
+  margin-bottom: 10px;
+  background: #1A0F08;
+}
+
+.explore-wrap img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.explore-spot {
+  position: absolute;
+  width: 24px; height: 24px;
+  background: rgba(255,215,0,0.6);
+  border: 2px solid var(--gold);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  animation: spotPulse 1.5s ease-in-out infinite;
+  z-index: 5;
+}
+
+@keyframes spotPulse {
+  0%, 100% { box-shadow: 0 0 4px var(--gold); transform: translate(-50%, -50%) scale(1); }
+  50% { box-shadow: 0 0 14px var(--gold); transform: translate(-50%, -50%) scale(1.25); }
+}
+
+.explore-spot.found {
+  background: rgba(107,142,78,0.7);
+  border-color: var(--green);
+  animation: none;
+  pointer-events: none;
+}
+
+.explore-spot.found::after {
+  content: '✓';
+  color: #fff;
+  font-size: 0.6rem;
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.explore-reveal {
+  background: rgba(0,0,0,0.2);
+  border: 2px solid rgba(255,255,255,0.08);
+  padding: 10px;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: var(--cream);
+  display: none;
+  animation: fadeIn 0.25s;
+}
+
+.explore-reveal.visible { display: block; }
+
+/* ===== MAGNIFY ===== */
+.magnify-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  border: 3px solid var(--wood);
+  overflow: hidden;
+  margin-bottom: 10px;
+  touch-action: none;
+  cursor: crosshair;
+  background: #1A0F08;
+}
+
+.magnify-base {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: var(--stone);
+  position: relative;
+  letter-spacing: 2px;
+}
+
+.magnify-lens {
+  position: absolute;
+  width: 90px; height: 90px;
+  border: 4px solid var(--wood);
+  pointer-events: none;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 4px rgba(0,0,0,0.3), 0 4px 12px rgba(0,0,0,0.4);
+  display: none;
+}
+
+.magnify-lens.active { display: block; }
+
+.magnify-hotspot {
+  position: absolute;
+  font-size: 0.6rem;
+  color: rgba(255,255,255,0.2);
+  pointer-events: none;
+  letter-spacing: 2px;
+}
+
+.magnify-hotspot.found { color: var(--gold); }
+
+.magnify-tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.magnify-tag {
+  font-size: 0.65rem;
+  padding: 4px 8px;
+  background: rgba(255,255,255,0.05);
+  color: var(--stone);
+  letter-spacing: 1px;
+}
+
+.magnify-tag.found {
+  background: rgba(107,142,78,0.2);
+  color: var(--green);
+}
+
+/* ===== FLIP ===== */
+.flip-card {
+  width: 100%;
+  aspect-ratio: 3/4;
+  perspective: 800px;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.flip-inner {
+  position: relative;
+  width: 100%; height: 100%;
+  transition: transform 0.6s steps(10);
+  transform-style: preserve-3d;
+}
+
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+
+.flip-front, .flip-back {
+  position: absolute;
+  width: 100%; height: 100%;
+  backface-visibility: hidden;
+  border: 3px solid var(--wood);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.flip-front {
+  background: linear-gradient(180deg, #5C3D2E, #3E2723);
+  font-size: 2rem;
+}
+
+.flip-back {
+  background: #2C1810;
+  transform: rotateY(180deg);
+  padding: 16px;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  text-align: center;
+  color: var(--cream);
+  letter-spacing: 1px;
+}
+
+.flip-hint-text {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--wood-light);
+  margin-top: 8px;
+  letter-spacing: 1px;
+  animation: pulseText 1.5s ease-in-out infinite;
+}
+
+/* ===== KEY ===== */
+.key-scene { text-align: center; padding: 16px 0; position: relative; }
+
+.key-lock-circle {
+  display: inline-block;
+  width: 80px; height: 80px;
+  border: 4px solid var(--dark);
+  position: relative;
+  background: radial-gradient(circle, #2C1810 30%, #1A0F08 70%);
+  box-shadow: inset 0 0 8px rgba(0,0,0,0.5), 0 0 0 4px var(--wood);
+  image-rendering: pixelated;
+}
+
+.key-slot {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px; height: 16px;
+  background: #000;
+}
+
+.key-handle {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  width: 5px; height: 30px;
+  background: var(--wood);
+  transform-origin: bottom center;
+  z-index: 5;
+  box-shadow: 0 2px 3px rgba(0,0,0,0.3);
+  image-rendering: pixelated;
+}
+
+.key-handle::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: -8px;
+  width: 20px; height: 10px;
+  background: var(--gold);
+  border: 2px solid var(--gold-dark);
+  image-rendering: pixelated;
+}
+
+.key-progress-svg {
+  position: absolute;
+  top: -6px; left: -6px;
+  width: 92px; height: 92px;
+}
+
+.key-progress-svg circle {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 4;
+  stroke-dasharray: 264;
+  stroke-dashoffset: 264;
+  transition: stroke-dashoffset 0.08s;
+}
+
+/* ===== HOLD ===== */
+.hold-scene { text-align: center; padding: 20px 0; }
+
+.hold-star-el {
+  display: inline-block;
+  font-size: 5rem;
+  opacity: 0.3;
+  filter: grayscale(1);
+  transition: all 0.12s;
+  cursor: pointer;
+  user-select: none;
+  image-rendering: pixelated;
+}
+
+.hold-star-el.charging {
+  filter: grayscale(0);
+  animation: starCharge 0.12s linear infinite;
+}
+
+@keyframes starCharge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.hold-star-el.done {
+  opacity: 1;
+  filter: grayscale(0);
+  animation: starBurst 0.5s steps(6);
+}
+
+@keyframes starBurst {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.hold-progress-svg {
+  margin: 10px auto 0;
+  width: 60px; height: 60px;
+}
+
+.hold-progress-svg circle {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 4;
+  stroke-dasharray: 170;
+  stroke-dashoffset: 170;
+  transition: stroke-dashoffset 0.08s;
+}
+
+/* ===== DONATION EFFECTS ===== */
+.donate-flash {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 2000;
+  background: radial-gradient(circle, rgba(255,215,0,0.5) 0%, transparent 70%);
+  animation: flashGold 0.7s steps(5) forwards;
+}
+
+@keyframes flashGold {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.donate-toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #2C1810;
+  color: var(--gold);
+  padding: 14px 24px;
+  border: 3px solid var(--gold);
+  font-family: inherit;
+  font-size: 0.9rem;
+  z-index: 2001;
+  pointer-events: none;
+  letter-spacing: 2px;
+  animation: toastPop 2s steps(8) forwards;
+}
+
+@keyframes toastPop {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  15% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  25% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  75% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* ===== STARDROP ===== */
+.stardrop-wrap { text-align: center; padding: 30px 0; }
+
+.stardrop-el {
+  display: inline-block;
+  font-size: 3rem;
+  opacity: 0.25;
+  filter: grayscale(1);
+  transition: all 0.5s;
+  animation: floatSt 3s ease-in-out infinite;
+  image-rendering: pixelated;
+}
+
+@keyframes floatSt {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.stardrop-el.unlocked {
+  opacity: 1;
+  filter: grayscale(0);
+  cursor: pointer;
+  animation: stardropReveal 0.8s steps(8), floatSt 2s ease-in-out 0.8s infinite;
+  font-size: 4rem;
+}
+
+@keyframes stardropReveal {
+  0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+  60% { transform: scale(1.3) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.stardrop-label {
+  font-size: 0.65rem;
+  color: var(--stone);
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+
+/* ===== GALLERY OVERLAY ===== */
+.gallery-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(10, 5, 0, 0.95);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.4s;
+}
+
+.gallery-frame {
+  background: #3E2723;
+  border: 6px solid var(--wood);
+  padding: 16px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 0 0 3px #1A0F08, 0 8px 32px rgba(0,0,0,0.6);
+  animation: galleryIn 0.5s steps(8);
+}
+
+@keyframes galleryIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.gallery-title {
+  text-align: center;
+  color: var(--gold);
+  font-size: 1.1rem;
+  letter-spacing: 3px;
+  margin-bottom: 4px;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+}
+
+.gallery-subtitle {
+  text-align: center;
+  color: var(--wood-light);
+  font-size: 0.65rem;
+  margin-bottom: 14px;
+  letter-spacing: 1px;
+}
+
+.gallery-photo-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  border: 3px solid var(--dark);
+  overflow: hidden;
+  background: #1A0F08;
+  margin-bottom: 10px;
+}
+
+.gallery-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #1A0F08;
+}
+
+.gallery-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 8px 0;
+}
+
+.gallery-nav-btn {
+  width: 36px; height: 36px;
+  background: var(--dark);
+  color: var(--cream);
+  border: 2px solid var(--wood);
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  text-align: center;
+  line-height: 32px;
+}
+
+.gallery-nav-btn:active { background: var(--wood); }
+
+.gallery-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.gallery-dot {
+  width: 8px; height: 8px;
+  background: var(--stone-dark);
+  transition: all 0.2s;
+}
+
+.gallery-dot.active {
+  background: var(--gold);
+  box-shadow: 0 0 4px var(--gold);
+}
+
+.gallery-counter {
+  font-size: 0.65rem;
+  color: var(--wood-light);
+  letter-spacing: 1px;
+}
+
+.gallery-clue {
+  margin-top: 12px;
+  padding: 10px;
+  background: rgba(0,0,0,0.3);
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--wood-light);
+  letter-spacing: 1px;
+}
+
+.gallery-clue strong { color: var(--gold); }
+
+.gallery-close-btn {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  background: var(--dark);
+  color: var(--cream);
+  border: 2px solid var(--wood);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  letter-spacing: 2px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (min-width: 768px) {
+  #lobbyScreen, #hallScreen { max-width: 680px; }
+  .display-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .display-case.full-width { grid-column: span 2; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOADING SCREEN ===== -->
+<div class="screen active" id="loadingScreen">
+  <div class="loading-junimo">🍎</div>
+  <div class="loading-title" id="loadingTitle"></div>
+  <div class="loading-bar-outer">
+    <div class="loading-bar-inner" id="loadingBar"></div>
+  </div>
+  <div class="loading-hint" id="loadingHint">正在进入鹈鹕镇...</div>
+</div>
+
+<!-- ===== LOBBY SCREEN ===== -->
+<div class="screen" id="lobbyScreen">
+  <div class="lobby-header">
+    <span class="lobby-museum-icon">🏛️</span>
+    <div class="lobby-title">鹈鹕镇博物馆</div>
+    <div class="lobby-subtitle">"每一件展品，都是我们<br>999天里的一块化石"</div>
+  </div>
+  <div class="lobby-progress">
+    <div class="lobby-progress-label">
+      <span>📦 总收集进度</span>
+      <span id="lobbyProgressNum">0 / 15</span>
+    </div>
+    <div class="lobby-progress-track">
+      <div class="lobby-progress-fill" id="lobbyProgressFill"></div>
+    </div>
+  </div>
+  <div id="lobbyHalls"></div>
+  <div class="stardrop-wrap">
+    <div class="stardrop-el" id="stardropLobby" title="集齐所有展品后解锁">⭐</div>
+    <div class="stardrop-label">集齐所有展品后解锁</div>
+  </div>
+</div>
+
+<!-- ===== HALL INTERIOR SCREEN ===== -->
+<div class="screen" id="hallScreen">
+  <div class="hall-back" id="hallBackBtn">◀ 返回大厅</div>
+  <div class="hall-interior-title" id="hallTitle"></div>
+  <div class="hall-interior-subtitle" id="hallSubtitle"></div>
+  <div class="hall-interior-progress" id="hallProgress"></div>
+  <div class="display-grid" id="displayGrid"></div>
+</div>
+
+<!-- Donation effects -->
+<div class="donate-flash" id="donateFlash" style="display:none;"></div>
+<div class="donate-toast" id="donateToast" style="display:none;"></div>
+<div class="gallery-overlay" id="galleryOverlay" style="display:none;"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const EXHIBITS = [
+  // ---- MINERALS (7) ----
+  {
+    id: 'M1', hall: 'minerals', name: '原点', date: '2023-09-23/24',
+    artifact: '日历页', artifactIcon: '📅', mode: 'geode',
+    description: `一件来自999天前的标本。由于与另一件重要的地质事件（母上大人诞辰）相邻，这件标本的实际计算从次日开始。它标志着一个新纪元的起点——从此，"宝宝"一词从季度17次飙升至246次。确认日当天197条消息，五天后暴涨至871条。`,
+    image: 'images/m1.jpg'
+  },
+  {
+    id: 'M2', hall: 'minerals', name: '对称与奔赴', date: '2024-07-13 / 2025-07-13',
+    artifact: '百度地图截图', artifactIcon: '🗺️', mode: 'scratch',
+    description: `2024年7月13日，我从紫金港搬到华家池。整整一年后的同一天——2025年7月13日——你也抵达了同一地点。两件事中间隔着365天、40分钟地铁路程、和65,458条文字消息。百度地图上的两个坐标，丈量了我们的奔赴。`,
+    image: 'images/m2.jpg'
+  },
+  {
+    id: 'M3', hall: 'minerals', name: '长沙绿皮火车', date: '2024-10-17',
+    artifact: '绿皮火车票', artifactIcon: '🎫', mode: 'knock',
+    description: `2024年国庆期间，两人各自在家——约定好了半个月后的长沙旅行。14:00她说"还有半小时抢票"，14:32她坦白"在和妈妈玩跷跷板忘记了"。尽管如此，火车还是准时出发了（最靠谱的男朋友在此）。。`,
+    image: 'images/m3.jpg'
+  },
+  {
+    id: 'M4', hall: 'minerals', name: '520仪式感的诞生', date: '2023→2024→2025',
+    artifact: '2024.5.20 00:00截图', artifactIcon: '💌', mode: 'timeline',
+    description: `第一年（2023），她甚至不知道那天是520——当天只有38条消息。第二年凌晨00:00，他发送"520依旧爱你哦"，她回应"520更爱你啦"——48条消息中"喜欢"出现了23次。第三年，他送了一个库洛米书包。一个节日，三年进化，从"不知道"到"0点准时"。`,
+    image: 'images/m4.jpg',
+    timelineYears: [
+      { year: '2023', text: '这一年520和普通的一天没有区别。38条消息，她还不知道这个数字的含义。' },
+      { year: '2024', text: '凌晨00:00，"520依旧爱你哦"——"520更爱你啦"。48条消息中"喜欢"出现23次。仪式感从此刻开始。' },
+      { year: '2025', text: '他送了一个库洛米书包。从"不知道"到"0点准时"到"用礼物说爱你"——完整的三年进化。' }
+    ]
+  },
+  {
+    id: 'M5', hall: 'minerals', name: '九重冠名', date: '2024-11-06 00:00',
+    artifact: '生日祝福截图', artifactIcon: '👑', mode: 'quiz',
+    description: `在22.8万条消息中，这是称谓密度最高的单条文本。"全世界最最可爱的小小宝宝，我唯一的小小漂亮公主，我最尊贵的小小宝宝大王，我最喜欢的小小可爱老婆宝，生日快乐🎂🎂🎂！！！"共九个头衔。这是他的语法，他的仪式，他的方式说：今天你最大。`,
+    image: 'images/m5.jpg',
+    quiz: { questions: [
+      { q: '生日祝福里，他给加冕了几个头衔？', opts: ['A. 7个', 'B. 8个', 'C. 9个'], ans: 2, hint: '再数一遍？"全世界最最可爱的小小宝宝"是第一个...' },
+      { q: '她的笑声有多少种不同的"哈"变体？', opts: ['A. 7种', 'B. 10种', 'C. 14种'], ans: 2, hint: '从"哈"到"哈哈哈哈哈哈..."，她可是哈字大师！' },
+      { q: '两人中，谁用波浪号~的次数更多？', opts: ['A. 她用得更多', 'B. 他用得更多', 'C. 差不多'], ans: 1, hint: '他的每一条消息都带着温柔的尾音~' },
+      { q: '他们喊"老公"和"老婆"的次数相差多少？', opts: ['A. 只差3次', 'B. 差了50次', 'C. 差了100次'], ans: 0, hint: '901 vs 898，几乎完美对称。' }
+    ] }
+  },
+  {
+    id: 'M6', hall: 'minerals', name: '我们的联机世界', date: '2023-02 至今',
+    artifact: '蛋仔皮肤合照', artifactIcon: '🎮', mode: 'shake',
+    description: `在一起的三年里，两人的蛋仔派对技术突飞猛进。，同时，还购买了线条小狗皮肤，这是她在游戏里的第一笔消费。星露谷：两人分工合作。一位被尊称为"我的农场主Sama"，勤勤恳恳开启蘑菇树桩事业，一位安心钓鱼下矿。这就是默契配合。`,
+    image: 'images/m6.jpg'
+  },
+  {
+    id: 'M7', hall: 'minerals', name: '双保研：留在浙大', date: '2025-09',
+    artifact: '预推免通过截图', artifactIcon: '📜', mode: 'read',
+    description: `2025年9月10日两人确认拥有保研资格。9月18日她通过浙大口腔医学专硕面试。9月19日——第二天——他通过邵逸夫医院骨科直博面试。此后他们将继续在同一所大学里，一个学口腔，一个学骨科。一个修牙，一个修骨头。——做到了。`,
+    image: 'images/m7.jpg'
+  },
+
+  // ---- ARTIFACTS (4) ----
+  {
+    id: 'A1', hall: 'artifacts', name: 'IP宇宙：小白与鸡毛', date: '2022底 至今',
+    artifact: '小白鸡毛合影 + 布布盲盒 + 库洛米实拍', artifactIcon: '🐕', mode: 'explore',
+    description: `3个IP，四种进入他们生活的方式。从表情包到彼此代言，从被侵权到维权成功，从一句"想要"到满桌收藏。`,
+    image: 'images/a1.jpg',
+    spots: [
+      { x: 22, y: 28, icon: '🐕', title: '小白 & 鸡毛',
+        text: '"鸡毛"出现479次，"小鸡毛"227次——而"线条小狗"这个IP名只出现了42次。他是鸡毛（小金毛），她是小白（马尔济斯）。从2024年7月13日第一条"骑士装小鸡毛"开始，两个卡通角色活进了日常对话。她在抖音创作二创最高1.9万赞/1600+粉丝。2025年2月他维权成功。9月她写下："等之后再上线条小狗就可以找他们合作了。"' },
+      { x: 70, y: 22, icon: '🦊', title: '一二布布',
+        text: '2024年6月4日她第一次说"坏布布"。此后"布布"出现343次——坏布布、臭布布、笨布布、小布布最可爱。2026年2月20日给小布布过了生日。' },
+      { x: 75, y: 68, icon: '🐰', title: '库洛米',
+        text: '2023年5月20日第一次说"想要库洛米"。两年后搬进华家池宿舍他感叹："好多库洛米好多线条小狗"。从一句"想要"到满桌收藏。' },
+      { x: 28, y: 72, icon: '⚔️', title: '维权故事',
+        text: '2025年2月有人裁掉水印盗用她的原创图文做视频。他以"peaceflower"名义写正式投诉信向平台申诉——维权成功，皆大欢喜。' }
+    ]
+  },
+  {
+    id: 'A2', hall: 'artifacts', name: '我们的语言指纹', date: '全部聊天记录',
+    artifact: '~ + !! + 哈 + 安', artifactIcon: '🔬', mode: 'magnify',
+    description: `在22.8万条消息中，两个人的语言指纹清晰得如同DNA双螺旋。用放大镜来检视这些藏在文字里的秘密吧。`,
+    image: null,
+    hotspots: [
+      { x: 18, y: 35, label: '~~', find: '~', reveal: '他使用~的次数是她的9.4倍（206 vs 22）。波浪号是他的签名——每一条消息的温柔尾音。' },
+      { x: 55, y: 28, label: '!!', find: '!!', reveal: '!!/??的次数是她的18.5倍（241 vs 13）。他的兴奋和疑问都带着双倍力度。而她偏爱句号（619 vs 361）——她是给对话画句号的人。' },
+      { x: 80, y: 55, label: '哈哈', find: '哈', reveal: '她拥有14种不同长度的"哈"变体——2222条含哈消息。而他最爱"嘿嘿"(632次)和"嘻嘻"(599次)。' },
+      { x: 35, y: 72, label: '安安', find: '安', reveal: '他发送751次晚安相关，她702次。只有他会把晚安变成10个"安"。因为"晚安"的拼音是 wan\'an——"我爱你爱你"。多一个"安"，就多一个"爱你"。' }
+    ]
+  },
+  {
+    id: 'A3', hall: 'artifacts', name: '演唱会', date: '2024-07-29 → 2025-08-29',
+    artifact: '演唱会门票', artifactIcon: '🎵', mode: 'flip',
+    description: `2025年8月计划落地为"南京看深深"——他们要一起去看周深的演唱会。第一首歌《借过一下》响起，粉丝还在欣赏，更粉丝的粉丝早已泪流满面`,
+    image: 'images/a3.jpg',
+    flipBack: '🎵<br><br>"到时候去演唱会"<br><br>—— 2024.7.29<br><br>南京见，深深。',
+    flipFrontLabel: '演唱会门票'
+  },
+  {
+    id: 'A4', hall: 'artifacts', name: '今天吃什么', date: '全部聊天记录',
+    artifact: '每日菜单投票表', artifactIcon: '🍜', mode: 'read',
+    description: `在全部聊天中"吃什么"出现了234次。这大概是全中国情侣面对的最高频哲学命题。🥤奶茶排行：霸王茶姬17票 | 喜茶15票 | 瑞幸18票 | 古茗9票 | 茶百道8票 | 蜜雪冰城7票 | 奈雪4票。🍜深夜首选：螺蛳粉，85条。📍据点在堕落街：55条提及。每一个节日食物（粽子13、汤圆8、饺子11）的问候里都藏着"我想你了"。234次"吃什么"不是选择困难症，是两个人一起生活的证据。`,
+    image: null
+  },
+
+  // ---- LOST BOOKS (4) ----
+  {
+    id: 'L1', hall: 'lostbooks', name: '酒精', date: '未来某天',
+    artifact: '猫咪想象画', artifactIcon: '🐱', mode: 'key',
+    description: `在全部聊天记录中"酒精"一词出现了11次——这不是指医用酒精，而是一只尚未到来的猫的名字。两个人给未来家庭成员起的名字。猫还没有来，但名字已经准备好了。转动钥匙，打开这个未来的宝箱。`,
+    image: 'images/l1.jpg'
+  },
+  {
+    id: 'L2', hall: 'lostbooks', name: '创作者的下一步', date: '2025-09-02',
+    artifact: '空白合作邀请函', artifactIcon: '📨', mode: 'hold',
+    description: `2025年9月2日她写道："等之后再上线条小狗就可以找他们合作了。"从表情包使用者，到二创作者（1.9万赞/1600+粉丝），再到官方合作者——这条路已经走了大半。这本书的最后一页还空着，等她自己来填。`,
+    image: null
+  },
+  {
+    id: 'L3', hall: 'lostbooks', name: '百年好合的第一页', date: '2025-09-24',
+    artifact: '她的消息截图', artifactIcon: '📖', mode: 'flip',
+    description: `在两周年那一刻她写道："喜欢宝宝的可爱和幽默，也喜欢宝宝的包容和宠爱，就要这么一直和宝宝走到百年好合。"999天，只是这本厚书的第一页。剩余页数：尚未确定，但估计至少还需要36500页（约100年）。`,
+    image: 'images/l3.jpg',
+    flipBack: '📖<br><br>"就要这么一直和宝宝<br>走到百年好合"<br><br>—— 2025.9.24<br><br>第一页。<br>还剩36500页。',
+    flipFrontLabel: '百年好合'
+  },
+  {
+    id: 'L4', hall: 'lostbooks', name: '小狗在等', date: '2022-12-12 至今',
+    artifact: '未拆封的狗绳', artifactIcon: '🦴', mode: 'hold',
+    description: `2022年12月12日——在关系确立前9个月——他说"我真的很想养一只小狗"。她回答"喜欢大狗"。此后"狗"以254次的频率出现在对话中。他们用各种方式把"狗"融入生活。但那条真正的、会呼吸的、需要遛的小狗，还在故事的下一个章节里等着。`,
+    image: null
+  }
+];
+
+const HALLS = [
+  { key: 'minerals', name: '矿物区', subtitle: '不变的基石', icon: '💎', desc: '七块矿石，记录了关系中那些不可动摇的瞬间。' },
+  { key: 'artifacts', name: '古物区', subtitle: '演化与消逝', icon: '🏺', desc: '四件古物，见证了只属于两个人的语言和文化的诞生。' },
+  { key: 'lostbooks', name: '遗失书籍', subtitle: '未完成的故事', icon: '📖', desc: '四本还没写完的书，等待未来的章节来填满。' }
+];
+
+const MODE_ICONS = {
+  geode: '💎', scratch: '🎟️', knock: '🚪', timeline: '📅', quiz: '❓',
+  shake: '📳', read: '📖', explore: '🔍', magnify: '🔎', flip: '📄', key: '🔑', hold: '✨'
+};
+const MODE_LABELS = {
+  geode: '敲晶洞', scratch: '刮刮卡', knock: '叩门', timeline: '时光轴', quiz: '答题',
+  shake: '摇一摇', read: '阅读', explore: '探索', magnify: '放大镜', flip: '翻页', key: '钥匙', hold: '许愿'
+};
+
+// ============================================================
+// STATE
+// ============================================================
+const STORAGE_KEY = 'pelican_museum_v2';
+let donated = new Set();
+let currentHall = null;
+
+function loadProgress() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) donated = new Set(JSON.parse(raw)); }
+  catch(e) { donated = new Set(); }
+}
+function saveProgress() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...donated])); } catch(e) {} }
+function donateItem(id) { donated.add(id); saveProgress(); }
+function isDonated(id) { return donated.has(id); }
+function countDonated() { return donated.size; }
+function allDonated() { return donated.size >= EXHIBITS.length; }
+function hallDonated(hallKey) {
+  return EXHIBITS.filter(e => e.hall === hallKey && isDonated(e.id)).length;
+}
+function hallTotal(hallKey) {
+  return EXHIBITS.filter(e => e.hall === hallKey).length;
+}
+
+// ============================================================
+// SCREEN SWITCHING
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============================================================
+// LOADING
+// ============================================================
+function startLoading() {
+  const title = document.getElementById('loadingTitle');
+  const bar = document.getElementById('loadingBar');
+  const hint = document.getElementById('loadingHint');
+  const text = '鹈鹕镇博物馆';
+  let i = 0;
+
+  function typeLetter() {
+    if (i < text.length) {
+      const span = document.createElement('span');
+      span.textContent = text[i];
+      span.style.animationDelay = '0s';
+      title.appendChild(span);
+      i++;
+      setTimeout(typeLetter, 150);
+    }
+  }
+  typeLetter();
+
+  let p = 0;
+  function fillBar() {
+    if (p < 100) {
+      p += Math.random() * 20 + 8;
+      if (p > 100) p = 100;
+      bar.style.width = p + '%';
+      if (p < 100) setTimeout(fillBar, 200 + Math.random() * 200);
+      else {
+        hint.textContent = '欢迎光临！';
+        setTimeout(() => showScreen('lobbyScreen'), 400);
+      }
+    }
+  }
+  setTimeout(fillBar, 600);
+}
+
+// ============================================================
+// LOBBY
+// ============================================================
+function renderLobby() {
+  const container = document.getElementById('lobbyHalls');
+  container.innerHTML = HALLS.map(h => {
+    const done = hallDonated(h.key);
+    const total = hallTotal(h.key);
+    const completed = done === total;
+    return `
+      <div class="hall-card${completed ? ' completed' : ''}" data-hall="${h.key}">
+        <div class="hall-card-inner">
+          <div class="hall-card-icon">${h.icon}</div>
+          <div class="hall-card-info">
+            <div class="hall-card-name">${h.name}</div>
+            <div class="hall-card-subtitle">${h.subtitle}</div>
+            <div class="hall-card-count">${completed ? '✨ 已完成' : '已收集 ' + done + ' / ' + total}</div>
+          </div>
+          <div class="hall-card-arrow">▶</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('lobbyProgressNum').textContent = countDonated() + ' / ' + EXHIBITS.length;
+  document.getElementById('lobbyProgressFill').style.width = (countDonated() / EXHIBITS.length * 100) + '%';
+
+  const sd = document.getElementById('stardropLobby');
+  if (allDonated()) {
+    sd.classList.add('unlocked');
+    sd.style.cursor = 'pointer';
+    sd.title = '点击查看星之果实';
+    sd.nextElementSibling.textContent = '✨ 点击星之果实 ✨';
+  } else {
+    sd.classList.remove('unlocked');
+    sd.style.cursor = 'default';
+    sd.title = '集齐所有展品后解锁';
+    sd.nextElementSibling.textContent = '集齐所有展品后解锁';
+  }
+
+  // Bind hall clicks
+  container.querySelectorAll('.hall-card').forEach(card => {
+    card.addEventListener('click', () => enterHall(card.dataset.hall));
+  });
+}
+
+// ============================================================
+// HALL INTERIOR
+// ============================================================
+function enterHall(hallKey) {
+  currentHall = hallKey;
+  const hall = HALLS.find(h => h.key === hallKey);
+  document.getElementById('hallTitle').textContent = hall.icon + ' ' + hall.name;
+  document.getElementById('hallSubtitle').textContent = hall.desc;
+  updateHallProgress();
+  renderDisplayCases();
+  showScreen('hallScreen');
+}
+
+function updateHallProgress() {
+  const done = hallDonated(currentHall);
+  const total = hallTotal(currentHall);
+  document.getElementById('hallProgress').textContent = '已收集 ' + done + ' / ' + total + ' 件展品';
+}
+
+function renderDisplayCases() {
+  const grid = document.getElementById('displayGrid');
+  const exhibits = EXHIBITS.filter(e => e.hall === currentHall);
+  grid.innerHTML = exhibits.map(e => {
+    const done = isDonated(e.id);
+    const fullCls = (e.id === 'M7') ? ' full-width' : '';
+    return `
+      <div class="display-case${done ? ' donated' : ' breathing'}${fullCls}"
+           data-exhibit-id="${e.id}" data-donated="${done}">
+        ${done ? `
+          <div class="case-content">
+            ${e.image ? `<img src="${e.image}" class="case-thumb" alt="${e.name}" onerror="this.style.display='none';">` : ''}
+            <span class="case-artifact-icon" style="${e.image ? 'font-size:0.9rem;' : ''}">${e.artifactIcon}</span>
+            <span class="case-name">${e.name}</span>
+          </div>
+        ` : `
+          <div class="case-id">${e.id}</div>
+          <div class="case-question">???</div>
+          <div class="case-mode-icon">${MODE_LABELS[e.mode]}</div>
+        `}
+      </div>
+    `;
+  }).join('');
+
+  // Bind clicks
+  grid.querySelectorAll('.display-case').forEach(kase => {
+    kase.addEventListener('click', () => {
+      if (kase.dataset.donated === 'true') return;
+      openMiniGame(kase.dataset.exhibitId);
+    });
+  });
+}
+
+// ============================================================
+// MINI-GAME MODAL
+// ============================================================
+let currentExhibit = null;
+let gameActive = false;
+let gameCompleted = false;
+
+function openMiniGame(id) {
+  if (gameActive) return;
+  currentExhibit = EXHIBITS.find(e => e.id === id);
+  if (!currentExhibit || isDonated(currentExhibit.id)) return;
+  gameActive = true;
+  gameCompleted = false;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'game-overlay';
+  overlay.id = 'gameOverlay';
+  overlay.innerHTML = buildGameUI(currentExhibit);
+  document.body.appendChild(overlay);
+  document.body.style.overflow = 'hidden';
+
+  overlay.querySelector('.game-close').addEventListener('click', closeGame);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeGame(); });
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => initGameMode(currentExhibit));
+  });
+}
+
+function closeGame() {
+  gameActive = false;
+  const overlay = document.getElementById('gameOverlay');
+  if (overlay) overlay.remove();
+  document.body.style.overflow = '';
+  // Cleanup
+  if (window._shakeH) { window.removeEventListener('devicemotion', window._shakeH); window._shakeH = null; }
+  if (window._shakePerm) window._shakePerm = false;
+
+  // Always refresh display on close — ensures progress is visible
+  renderLobby();
+  updateStardropLobby();
+  if (currentHall) {
+    updateHallProgress();
+    renderDisplayCases();
+  }
+}
+
+function buildGameUI(ex) {
+  return `
+    <div class="game-box">
+      <button class="game-close">✕</button>
+      <div class="game-header">
+        <div class="game-id">${ex.id} · ${ex.date}</div>
+        <div class="game-name">${ex.name}</div>
+      </div>
+      <div class="game-body">
+        ${ex.description ? `<div class="game-desc">${ex.description}</div>` : ''}
+        <div id="gameInteraction"></div>
+        <div id="gameResult" style="display:none;"></div>
+      </div>
+    </div>
+  `;
+}
+
+function completeMiniGame(ex) {
+  if (gameCompleted) return;
+  gameCompleted = true;
+
+  const interaction = document.getElementById('gameInteraction');
+  const resultArea = document.getElementById('gameResult');
+
+  // Hide mini-game, show result
+  if (interaction) interaction.style.display = 'none';
+  resultArea.style.display = 'block';
+  resultArea.innerHTML = `
+    <div style="text-align:center;padding:16px 0;">
+      ${ex.image ? `<img src="${ex.image}" class="game-exhibit-img" alt="${ex.name}" style="margin-bottom:12px;" onerror="this.style.display='none';">` : ''}
+      <div style="font-size:4rem;animation:artifactPop 0.5s steps(8);">${ex.artifactIcon}</div>
+      <div style="font-size:0.85rem;color:var(--gold);margin:8px 0;letter-spacing:2px;">${ex.artifact}</div>
+      <div style="font-size:0.7rem;color:var(--wood-light);margin-bottom:16px;">展品已准备就绪</div>
+      <button class="btn-pixel" id="btnDonateFinal" style="font-size:1rem;padding:14px;">
+        📦 捐赠此展品
+      </button>
+    </div>
+  `;
+
+  resultArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  // Donate button: save + refresh + close
+  document.getElementById('btnDonateFinal').addEventListener('click', () => {
+    donateItem(ex.id);
+    closeGame();
+  });
+}
+
+// ============================================================
+// DONATION FROM GAME
+// ============================================================
+function updateStardropLobby() {
+  const sd = document.getElementById('stardropLobby');
+  if (allDonated()) {
+    sd.classList.add('unlocked');
+    sd.style.cursor = 'pointer';
+    sd.title = '点击查看星之果实';
+    sd.nextElementSibling.textContent = '✨ 点击星之果实 ✨';
+  } else {
+    sd.classList.remove('unlocked');
+    sd.style.cursor = 'default';
+    sd.title = '集齐所有展品后解锁';
+    sd.nextElementSibling.textContent = '集齐所有展品后解锁';
+  }
+}
+
+// ============================================================
+// MODE: GEODE (replaces wipe)
+// ============================================================
+function buildGeodeUI() {
+  return `
+    <div class="geode-scene">
+      <div class="geode-rock" id="geodeRock">🪨</div>
+      <div class="geode-cracks" id="geodeCracks">
+        <div class="geode-crack-dot"></div>
+        <div class="geode-crack-dot"></div>
+        <div class="geode-crack-dot"></div>
+      </div>
+      <div class="geode-hint" id="geodeHint">👆 点击敲开晶洞！</div>
+    </div>
+  `;
+}
+
+function initGeode(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildGeodeUI();
+
+  const rock = document.getElementById('geodeRock');
+  const dots = document.querySelectorAll('#geodeCracks .geode-crack-dot');
+  const hint = document.getElementById('geodeHint');
+  let hits = 0;
+  const maxHits = 3;
+
+  rock.addEventListener('click', () => {
+    if (hits >= maxHits) return;
+    hits++;
+    rock.classList.add('shake');
+    setTimeout(() => rock.classList.remove('shake'), 320);
+
+    if (hits === 1) rock.classList.add('crack1');
+    if (hits === 2) rock.classList.add('crack2');
+    if (dots[hits - 1]) dots[hits - 1].classList.add('done');
+
+    if (hits >= maxHits) {
+      rock.textContent = '💎';
+      rock.classList.add('opened');
+      hint.textContent = '晶洞裂开了！宝物在里面！';
+      setTimeout(() => completeMiniGame(ex), 500);
+    } else {
+      hint.textContent = '再来一下！(' + hits + '/' + maxHits + ')';
+    }
+  });
+}
+
+// ============================================================
+// MODE: SCRATCH CARD
+// ============================================================
+function buildScratchUI(ex) {
+  return `
+    <div class="scratch-wrap" id="scratchWrap">
+      <canvas id="scratchCanvas"></canvas>
+      <div class="scratch-reveal">${ex.artifactIcon}</div>
+    </div>
+    <div class="scratch-hint-text">👆 用手指刮开涂层，发现隐藏的地图！</div>
+  `;
+}
+
+function initScratch(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildScratchUI(ex);
+
+  const wrap = document.getElementById('scratchWrap');
+  const canvas = document.getElementById('scratchCanvas');
+  const rect = wrap.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+
+  const ctx = canvas.getContext('2d');
+
+  // Draw scratch coating (silver/gray)
+  ctx.fillStyle = '#8B8B8B';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Add texture
+  for (let i = 0; i < 200; i++) {
+    ctx.fillStyle = `rgba(${100+Math.random()*40},${100+Math.random()*40},${100+Math.random()*40},0.4)`;
+    ctx.fillRect(Math.random()*canvas.width, Math.random()*canvas.height, 3+Math.random()*6, 3+Math.random()*6);
+  }
+  // "刮开" text
+  ctx.fillStyle = '#666';
+  ctx.font = 'bold 24px Zpix, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🔍 刮开这里', canvas.width/2, canvas.height/2);
+
+  let wiped = 0;
+  const total = canvas.width * canvas.height;
+  const wipeMap = new Uint8Array(total);
+  const brushR = 30;
+  let completed = false;
+
+  function getIdx(x, y) { return Math.floor(y) * canvas.width + Math.floor(x); }
+
+  function scratch(x, y) {
+    if (completed) return;
+    const sx = Math.max(0, Math.floor(x - brushR));
+    const sy = Math.max(0, Math.floor(y - brushR));
+    const ex2 = Math.min(canvas.width, Math.floor(x + brushR));
+    const ey = Math.min(canvas.height, Math.floor(y + brushR));
+
+    for (let py = sy; py < ey; py++) {
+      for (let px = sx; px < ex2; px++) {
+        if ((px-x)**2 + (py-y)**2 < brushR*brushR) {
+          const idx = getIdx(px, py);
+          if (wipeMap[idx] === 0) { wipeMap[idx] = 1; wiped++; }
+        }
+      }
+    }
+
+    // Redraw coating with wiped areas transparent
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#8B8B8B';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < total; i++) {
+      if (wipeMap[i] === 1) imgData.data[i*4+3] = 0;
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    if (wiped / total > 0.5 && !completed) {
+      completed = true;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      setTimeout(() => completeMiniGame(ex), 400);
+    }
+  }
+
+  function touchH(e) { e.preventDefault(); for (const t of e.touches) { const r = canvas.getBoundingClientRect(); scratch(t.clientX - r.left, t.clientY - r.top); } }
+  function mouseH(e) { if (e.buttons !== 1) return; const r = canvas.getBoundingClientRect(); scratch(e.clientX - r.left, e.clientY - r.top); }
+
+  canvas.addEventListener('touchstart', touchH, {passive: false});
+  canvas.addEventListener('touchmove', touchH, {passive: false});
+  canvas.addEventListener('mousedown', mouseH);
+  canvas.addEventListener('mousemove', mouseH);
+}
+
+// ============================================================
+// MODE: KNOCK
+// ============================================================
+function buildKnockUI() {
+  return `
+    <div class="knock-scene">
+      <div class="knock-door" id="knockDoor"><div class="door-knob"></div></div>
+      <div class="knock-hint" id="knockHint">👊 快速敲击门！</div>
+      <div class="knock-count-text" id="knockCount">0 / 3</div>
+    </div>
+  `;
+}
+
+function initKnock(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildKnockUI();
+  const door = document.getElementById('knockDoor');
+  const hint = document.getElementById('knockHint');
+  const countEl = document.getElementById('knockCount');
+  let knocks = 0, lastT = 0;
+
+  door.addEventListener('click', () => {
+    const now = Date.now();
+    if (now - lastT > 1500) knocks = 0;
+    knocks++; lastT = now;
+    countEl.textContent = knocks + ' / 3';
+    door.classList.add('shake');
+    setTimeout(() => door.classList.remove('shake'), 240);
+    if (knocks >= 3) {
+      hint.textContent = '门开了！'; countEl.style.display = 'none';
+      door.classList.add('open');
+      setTimeout(() => completeMiniGame(ex), 800);
+    }
+  });
+}
+
+// ============================================================
+// MODE: TIMELINE
+// ============================================================
+function buildTimelineUI(ex) {
+  const years = ex.timelineYears || [];
+  const dots = years.map((y, i) => `<div class="timeline-dot" data-idx="${i}"><span class="timeline-dot-label">${y.year}</span></div>`).join('');
+  const cards = years.map((y, i) => `<div class="timeline-card" data-idx="${i}">${y.text}</div>`).join('');
+  return `
+    <div class="timeline-wrap" id="timelineWrap">
+      <div class="timeline-track">
+        <div class="timeline-fill" id="tlFill"></div>
+        <div class="timeline-thumb" id="tlThumb"></div>
+      </div>
+      <div class="timeline-markers" id="tlMarkers">${dots}</div>
+      ${cards}
+    </div>
+  `;
+}
+
+function initTimeline(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildTimelineUI(ex);
+  const fill = document.getElementById('tlFill');
+  const thumb = document.getElementById('tlThumb');
+  const dots = document.querySelectorAll('#tlMarkers .timeline-dot');
+  const cards = document.querySelectorAll('.timeline-card');
+  const total = dots.length;
+  let reached = new Set(), completed = false;
+
+  function update(pct) {
+    pct = Math.max(3, Math.min(100, pct));
+    thumb.style.left = pct + '%';
+    fill.style.width = pct + '%';
+    dots.forEach((d, i) => {
+      const mp = ((i + 0.5) / total) * 100;
+      if (pct >= mp - 3 && !reached.has(i)) { reached.add(i); d.classList.add('reached'); if (cards[i]) cards[i].classList.add('visible'); }
+    });
+    if (pct >= 95 && !completed) { completed = true; setTimeout(() => completeMiniGame(ex), 500); }
+  }
+
+  function handleMove(cx) {
+    const r = thumb.parentElement.getBoundingClientRect();
+    update(((cx - r.left) / r.width) * 100);
+  }
+
+  thumb.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
+  thumb.addEventListener('touchmove', e => { e.preventDefault(); handleMove(e.touches[0].clientX); }, {passive: false});
+  thumb.addEventListener('mousedown', e => e.preventDefault());
+  document.addEventListener('mousemove', e => { if (e.buttons === 1) handleMove(e.clientX); });
+  thumb.parentElement.addEventListener('click', e => handleMove(e.clientX));
+  update(3);
+}
+
+// ============================================================
+// MODE: QUIZ
+// ============================================================
+function buildQuizUI(ex) {
+  const questions = ex.quiz.questions;
+  return `
+    <div class="quiz-progress" id="quizProgress" style="font-size:0.65rem;color:var(--wood-light);margin-bottom:12px;letter-spacing:1px;">
+      问题 <span id="quizCurIdx">1</span> / ${questions.length}
+    </div>
+    <div id="quizArea"></div>
+  `;
+}
+
+function initQuiz(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildQuizUI(ex);
+  const questions = ex.quiz.questions;
+  let curIdx = 0;
+  let totalCorrect = 0;
+
+  function showQuestion(idx) {
+    document.getElementById('quizCurIdx').textContent = idx + 1;
+    const area = document.getElementById('quizArea');
+    const q = questions[idx];
+    area.innerHTML = `
+      <p class="quiz-q">${q.q}</p>
+      <div class="quiz-opts" id="quizOpts">
+        ${q.opts.map((o,i) => `<div class="quiz-opt" data-idx="${i}">${o}</div>`).join('')}
+      </div>
+      <div class="quiz-hint-text" id="quizHint" style="display:none;">💡 ${q.hint}</div>
+    `;
+
+    const opts = area.querySelectorAll('#quizOpts .quiz-opt');
+    const hint = area.querySelector('#quizHint');
+    let attempts = 0;
+    let answered = false;
+
+    opts.forEach(o => {
+      o.addEventListener('click', () => {
+        if (answered) return;
+        if (parseInt(o.dataset.idx) === q.ans) {
+          o.classList.add('correct');
+          hint.style.display = 'none';
+          answered = true;
+          totalCorrect++;
+          setTimeout(() => advance(), 500);
+        } else {
+          o.classList.add('wrong');
+          attempts++;
+          if (attempts >= 2) {
+            opts.forEach(oo => { if (parseInt(oo.dataset.idx) === q.ans) oo.classList.add('correct'); });
+            hint.textContent = '💡 ' + q.opts[q.ans];
+            hint.style.display = 'block';
+            answered = true;
+            setTimeout(() => advance(), 900);
+          } else {
+            hint.style.display = 'block';
+          }
+        }
+      });
+    });
+  }
+
+  function advance() {
+    curIdx++;
+    if (curIdx < questions.length) {
+      showQuestion(curIdx);
+    } else {
+      // All questions done
+      document.getElementById('quizProgress').textContent = '全部答完！';
+      document.getElementById('quizArea').innerHTML = `
+        <div style="text-align:center;padding:16px;color:var(--gold);font-size:0.9rem;letter-spacing:2px;">
+          ✨ 答对了 ${totalCorrect} / ${questions.length} 题 ✨
+        </div>
+      `;
+      setTimeout(() => completeMiniGame(ex), 600);
+    }
+  }
+
+  showQuestion(0);
+}
+
+// ============================================================
+// MODE: SHAKE
+// ============================================================
+function buildShakeUI() {
+  return `
+    <div class="shake-zone">
+      <div class="shake-phone" id="shakePhone">📱</div>
+      <div class="shake-bar-outer"><div class="shake-bar-inner" id="shakeBar"></div></div>
+      <div class="knock-hint" id="shakeHint" style="margin-top:12px;">📳 用力摇晃手机！</div>
+    </div>
+  `;
+}
+
+function initShake(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildShakeUI();
+  const phone = document.getElementById('shakePhone');
+  const bar = document.getElementById('shakeBar');
+  const hint = document.getElementById('shakeHint');
+  let power = 0, lastZ = 0, done = false;
+  const isMobile = /Mobi|Android|iPhone/i.test(navigator.userAgent);
+
+  function addPower(amount) {
+    if (done) return;
+    power = Math.min(100, power + amount);
+    bar.style.width = power + '%';
+    phone.style.transform = `rotate(${(Math.random()-0.5)*30}deg)`;
+    if (power >= 100 && !done) {
+      done = true;
+      hint.textContent = '✨ 记忆摇出来了！';
+      phone.textContent = '🎮';
+      cleanupAll();
+      setTimeout(() => completeMiniGame(ex), 600);
+    }
+  }
+
+  function cleanupAll() {
+    window.removeEventListener('devicemotion', onMotion);
+    document.removeEventListener('keydown', onKey);
+    document.removeEventListener('mousemove', onMouse);
+    if (window._shakeH) { window.removeEventListener('devicemotion', window._shakeH); window._shakeH = null; }
+  }
+
+  // Motion sensor (mobile)
+  function onMotion(e) {
+    if (done) return;
+    const acc = e.accelerationIncludingGravity;
+    if (!acc) return;
+    const dz = Math.abs((acc.z||0) - lastZ);
+    lastZ = acc.z || 0;
+    if (dz > 7) addPower(dz * 1.3);
+  }
+
+  // Keyboard: spacebar / arrow keys (desktop)
+  function onKey(e) {
+    if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      addPower(15);
+    }
+  }
+
+  // Mouse shake: rapid left-right movement (desktop)
+  let lastMouseX = 0, lastMouseTime = 0;
+  function onMouse(e) {
+    const now = Date.now();
+    const dx = Math.abs(e.clientX - lastMouseX);
+    // Fast mouse movement in short time = shake
+    if (dx > 40 && now - lastMouseTime < 150) {
+      addPower(dx * 0.3);
+    }
+    lastMouseX = e.clientX;
+    lastMouseTime = now;
+  }
+
+  // Always add click fallback
+  function onPhoneClick() {
+    addPower(20);
+  }
+
+  if (isMobile && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+    // iOS: need permission
+    hint.textContent = '👆 点击这里开启摇晃';
+    phone.addEventListener('click', () => {
+      DeviceMotionEvent.requestPermission().then(state => {
+        if (state === 'granted') {
+          hint.textContent = '📳 用力摇晃手机！（也可点击加速）';
+          window.addEventListener('devicemotion', onMotion);
+          window._shakeH = onMotion;
+        } else {
+          hint.textContent = '👆 点击手机图标来摇晃';
+        }
+        phone.addEventListener('click', onPhoneClick);
+      }).catch(() => {
+        hint.textContent = '👆 点击手机图标来摇晃';
+        phone.addEventListener('click', onPhoneClick);
+      });
+    }, {once: true});
+  } else if (isMobile) {
+    // Android: direct motion
+    hint.textContent = '📳 用力摇晃手机！（也可点击加速）';
+    window.addEventListener('devicemotion', onMotion);
+    window._shakeH = onMotion;
+    phone.addEventListener('click', onPhoneClick);
+  } else {
+    // Desktop: keyboard + mouse + click
+    hint.textContent = '⌨️ 按空格键 或 快速晃动鼠标 或 点击图标';
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousemove', onMouse);
+    phone.addEventListener('click', onPhoneClick);
+  }
+}
+
+// ============================================================
+// MODE: READ
+// ============================================================
+function buildReadUI(ex) {
+  return `
+    ${ex.image ? `<img src="${ex.image}" class="read-img" alt="${ex.name}">` : ''}
+    <p style="font-size:0.78rem;line-height:1.7;color:var(--cream);">(阅读完毕后点击下方按钮)</p>
+    <button class="btn-pixel" id="btnDonate">📦 捐赠此展品</button>
+  `;
+}
+
+function initRead(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildReadUI(ex);
+  document.getElementById('btnDonate').addEventListener('click', () => completeMiniGame(ex));
+}
+
+// ============================================================
+// MODE: EXPLORE
+// ============================================================
+function buildExploreUI(ex) {
+  const spots = (ex.spots||[]).map((s,i) => `<div class="explore-spot" data-spot="${i}" style="left:${s.x}%;top:${s.y}%;"></div>`).join('');
+  const reveals = (ex.spots||[]).map((s,i) => `<div class="explore-reveal" data-spot="${i}"><strong>${s.icon} ${s.title}</strong><br>${s.text}</div>`).join('');
+  return `
+    <div class="explore-wrap" id="exploreWrap">
+      ${ex.image ? `<img src="${ex.image}" alt="${ex.name}">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#3E2723,#1A0F08);color:var(--wood-light);font-size:1.5rem;">⭐<br><span style="font-size:0.65rem;">${ex.artifact}</span></div>`}
+      ${spots}
+    </div>
+    ${reveals}
+  `;
+}
+
+function initExplore(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildExploreUI(ex);
+  const spots = document.querySelectorAll('#exploreWrap .explore-spot');
+  const reveals = document.querySelectorAll('.explore-reveal');
+  let found = 0;
+
+  spots.forEach((s, i) => {
+    s.addEventListener('click', () => {
+      if (s.classList.contains('found')) return;
+      s.classList.add('found');
+      if (reveals[i]) reveals[i].classList.add('visible');
+      found++;
+      if (found >= spots.length) setTimeout(() => completeMiniGame(ex), 500);
+    });
+  });
+}
+
+// ============================================================
+// MODE: MAGNIFY
+// ============================================================
+function buildMagnifyUI(ex) {
+  const hs = (ex.hotspots||[]).map((h,i) => `<div class="magnify-hotspot" data-hs="${i}" style="left:${h.x}%;top:${h.y}%;">${h.label}</div>`).join('');
+  const tags = (ex.hotspots||[]).map((h,i) => `<span class="magnify-tag" data-tag="${i}">${h.find}</span>`).join('');
+  return `
+    <div class="magnify-container" id="magContainer">
+      <div class="magnify-base" id="magBase">
+        <div style="text-align:center;color:var(--stone);">
+          <div style="font-size:2rem;">🔎</div>
+          <div style="font-size:0.65rem;margin-top:6px;">用手指探索文字地图</div>
+        </div>
+        ${hs}
+      </div>
+      <div class="magnify-lens" id="magLens"></div>
+    </div>
+    <div class="magnify-tags" id="magTags">${tags}</div>
+    <div id="magReveals"></div>
+  `;
+}
+
+function initMagnify(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildMagnifyUI(ex);
+  const container = document.getElementById('magContainer');
+  const lens = document.getElementById('magLens');
+  const hsData = ex.hotspots || [];
+  const hsEls = container.querySelectorAll('.magnify-hotspot');
+  const tags = document.querySelectorAll('#magTags .magnify-tag');
+  const revealsDiv = document.getElementById('magReveals');
+  let foundSet = new Set();
+
+  function updateLens(cx, cy) {
+    const r = container.getBoundingClientRect();
+    const x = cx - r.left, y = cy - r.top;
+    lens.style.left = x + 'px'; lens.style.top = y + 'px';
+    const px = (x/r.width)*100, py = (y/r.height)*100;
+    hsData.forEach((h,i) => {
+      if (!foundSet.has(i) && Math.sqrt((px-h.x)**2+(py-h.y)**2) < 12) {
+        foundSet.add(i);
+        hsEls[i].classList.add('found');
+        if(tags[i]) tags[i].classList.add('found');
+        revealsDiv.innerHTML += `<div class="explore-reveal visible" style="margin-top:4px;"><strong>🔍 ${h.find}</strong> — ${h.reveal}</div>`;
+        if(foundSet.size >= hsData.length) { lens.classList.remove('active'); setTimeout(() => completeMiniGame(ex), 500); }
+      }
+    });
+  }
+
+  container.addEventListener('touchstart', e => { e.preventDefault(); lens.classList.add('active'); updateLens(e.touches[0].clientX, e.touches[0].clientY); }, {passive: false});
+  container.addEventListener('touchmove', e => { e.preventDefault(); updateLens(e.touches[0].clientX, e.touches[0].clientY); }, {passive: false});
+  container.addEventListener('touchend', () => lens.classList.remove('active'));
+  container.addEventListener('mousemove', e => { lens.classList.add('active'); updateLens(e.clientX, e.clientY); });
+  container.addEventListener('mouseleave', () => lens.classList.remove('active'));
+}
+
+// ============================================================
+// MODE: FLIP
+// ============================================================
+function buildFlipUI(ex) {
+  return `
+    <div class="flip-card" id="flipCard">
+      <div class="flip-inner">
+        <div class="flip-front">
+          ${ex.image ? `<img src="${ex.image}" alt="${ex.name}" style="width:100%;height:100%;object-fit:cover;">` : `<span style="font-size:3rem;">🎫</span><span style="font-size:0.7rem;color:var(--wood-light);">${ex.flipFrontLabel||ex.artifact}</span>`}
+        </div>
+        <div class="flip-back">${ex.flipBack||ex.description}</div>
+      </div>
+    </div>
+    <div class="flip-hint-text">👆 点击卡片翻开</div>
+  `;
+}
+
+function initFlip(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildFlipUI(ex);
+  let flipped = false;
+  document.getElementById('flipCard').addEventListener('click', () => {
+    if (flipped) return;
+    flipped = true;
+    document.getElementById('flipCard').classList.add('flipped');
+    setTimeout(() => completeMiniGame(ex), 700);
+  });
+}
+
+// ============================================================
+// MODE: KEY
+// ============================================================
+function buildKeyUI() {
+  return `
+    <div class="key-scene" id="keyScene">
+      <div class="key-lock-circle" id="keyLock">
+        <div class="key-handle" id="keyHandle"></div>
+        <div class="key-slot"></div>
+        <svg class="key-progress-svg" viewBox="0 0 92 92"><circle cx="46" cy="46" r="42" id="keyCircle"></circle></svg>
+      </div>
+      <div class="knock-hint" id="keyHint">🔄 用手指画圈转动钥匙</div>
+    </div>
+  `;
+}
+
+function initKey(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildKeyUI();
+  const lock = document.getElementById('keyLock');
+  const handle = document.getElementById('keyHandle');
+  const circle = document.getElementById('keyCircle');
+  const hint = document.getElementById('keyHint');
+  const circ = 2*Math.PI*42;
+  let angle = 0, lastA = null, active = false;
+
+  function getA(cx, cy) { const r = lock.getBoundingClientRect(); return Math.atan2(cy-(r.top+r.height/2), cx-(r.left+r.width/2))*180/Math.PI; }
+
+  function onStart(e) { e.preventDefault(); active=true; const c=e.touches?e.touches[0]:e; lastA=getA(c.clientX,c.clientY); }
+  function onMove(e) {
+    if(!active)return; e.preventDefault();
+    const c=e.touches?e.touches[0]:e; const a=getA(c.clientX,c.clientY);
+    if(lastA!==null){let d=a-lastA;if(d>180)d-=360;if(d<-180)d+=360;angle+=Math.abs(d);handle.style.transform=`rotate(${angle}deg)`;circle.style.strokeDashoffset=circ*(1-Math.min(1,angle/360));if(angle>=360){active=false;hint.textContent='🔓 锁开了！';setTimeout(()=>completeMiniGame(ex),500);}}
+    lastA=a;
+  }
+  function onEnd() { active=false; lastA=null; }
+
+  document.getElementById('keyScene').addEventListener('touchstart',onStart,{passive:false});
+  document.addEventListener('touchmove',onMove,{passive:false});
+  document.addEventListener('touchend',onEnd);
+  document.getElementById('keyScene').addEventListener('mousedown',onStart);
+  document.addEventListener('mousemove',e=>{if(active)onMove(e);});
+  document.addEventListener('mouseup',onEnd);
+}
+
+// ============================================================
+// MODE: HOLD
+// ============================================================
+function buildHoldUI() {
+  return `
+    <div class="hold-scene" id="holdScene">
+      <div class="hold-star-el" id="holdStar">⭐</div>
+      <svg class="hold-progress-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" id="holdCircle"></circle></svg>
+      <div class="knock-hint" id="holdHint">按住星星不放...</div>
+    </div>
+  `;
+}
+
+function initHold(ex) {
+  const interaction = document.getElementById('gameInteraction');
+  interaction.innerHTML = buildHoldUI();
+  const star = document.getElementById('holdStar');
+  const circle = document.getElementById('holdCircle');
+  const hint = document.getElementById('holdHint');
+  const circ = 2*Math.PI*27;
+  circle.style.strokeDasharray = circ;
+  let timer = null, startT = 0, done = false;
+
+  function startH(e) { e.preventDefault(); if(done)return; startT=Date.now(); star.classList.add('charging'); hint.textContent='继续按住...';
+    timer=setInterval(()=>{const p=Math.min(1,(Date.now()-startT)/2000);circle.style.strokeDashoffset=circ*(1-p);if(p>=1&&!done){done=true;clearInterval(timer);star.classList.remove('charging');star.classList.add('done');hint.textContent='✨ 愿望正在实现...';setTimeout(()=>completeMiniGame(ex),500);}},40); }
+  function endH(e) { e.preventDefault(); if(timer)clearInterval(timer); if(!done){star.classList.remove('charging');hint.textContent='按住星星不放...';circle.style.strokeDashoffset=circ;} }
+
+  star.addEventListener('touchstart',startH,{passive:false});
+  star.addEventListener('touchend',endH);
+  star.addEventListener('touchcancel',endH);
+  star.addEventListener('mousedown',startH);
+  star.addEventListener('mouseup',endH);
+  star.addEventListener('mouseleave',endH);
+}
+
+// ============================================================
+// GAME DISPATCH
+// ============================================================
+function initGameMode(ex) {
+  switch(ex.mode) {
+    case 'geode': initGeode(ex); break;
+    case 'scratch': initScratch(ex); break;
+    case 'knock': initKnock(ex); break;
+    case 'timeline': initTimeline(ex); break;
+    case 'quiz': initQuiz(ex); break;
+    case 'shake': initShake(ex); break;
+    case 'read': initRead(ex); break;
+    case 'explore': initExplore(ex); break;
+    case 'magnify': initMagnify(ex); break;
+    case 'flip': initFlip(ex); break;
+    case 'key': initKey(ex); break;
+    case 'hold': initHold(ex); break;
+  }
+}
+
+// ============================================================
+// STARDROP & LETTER
+// ============================================================
+document.getElementById('stardropLobby').addEventListener('click', () => {
+  if (!allDonated()) return;
+  showGallery();
+});
+
+// ============================================================
+// PHOTO GALLERY (replaces letter)
+// ============================================================
+const GALLERY_PHOTOS = [ 'photo 01.jpg', 'photo 02.jpg', 'photo 03.jpg', 'photo 04.jpg', 'photo 05.jpg' , 'photo 06.jpg', 'photo 07.jpg', 'photo 08.jpg', 'photo 09.jpg' ];
+  // TODO: 将你们的合照放入 images/gallery/ 文件夹，然后在此列出文件名
+  // 示例: 'photo01.jpg', 'photo02.jpg', 'photo03.jpg'
+  // 如果照片尚未准备好，可以留空或使用占位文字
+
+function showGallery() {
+  const overlay = document.getElementById('galleryOverlay');
+  const hasPhotos = GALLERY_PHOTOS.length > 0;
+  let curPhoto = 0;
+
+  function render() {
+    overlay.innerHTML = `
+      <div class="gallery-frame">
+        <div class="gallery-title">⭐ 星之果实</div>
+        <div class="gallery-subtitle">我们的相册展</div>
+        <div class="gallery-photo-wrap" id="galleryPhotoWrap">
+          ${hasPhotos
+            ? `<img src="images/gallery/${GALLERY_PHOTOS[curPhoto]}" alt="合照" id="galleryImg"
+                 onerror="this.parentElement.innerHTML='<div style=\\'display:flex;align-items:center;justify-content:center;height:100%;color:var(--stone);font-size:0.75rem;\\'>📷<br>图片加载失败</div>'">`
+            : `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--stone);font-size:0.8rem;text-align:center;padding:16px;">
+                 📷<br><br>
+                 将你们的合照放入<br>
+                 <span style="color:var(--wood-light);">images/gallery/</span> 文件夹<br>
+                 然后在代码中的<br>
+                 <span style="color:var(--wood-light);">GALLERY_PHOTOS</span> 数组里<br>
+                 列出文件名即可
+               </div>`
+          }
+        </div>
+        ${hasPhotos ? `
+        <div class="gallery-nav">
+          <button class="gallery-nav-btn" id="galleryPrev">◀</button>
+          <div class="gallery-dots" id="galleryDots">
+            ${GALLERY_PHOTOS.map((_, i) => `<div class="gallery-dot${i === curPhoto ? ' active' : ''}"></div>`).join('')}
+          </div>
+          <button class="gallery-nav-btn" id="galleryNext">▶</button>
+        </div>
+        <div class="gallery-counter">${curPhoto + 1} / ${GALLERY_PHOTOS.length}</div>
+        ` : ''}
+        <div class="gallery-clue">
+          🎁 <strong>礼物线索</strong><br>
+          <span style="font-size:0.65rem;">礼物藏在一个只有你们知道的地方。<br>提示：<em>在这里写下你的线索...</em></span>
+        </div>
+        <button class="gallery-close-btn" id="galleryCloseBtn">关上相册</button>
+      </div>
+    `;
+
+    // Bind navigation
+    if (hasPhotos) {
+      document.getElementById('galleryPrev').addEventListener('click', () => {
+        curPhoto = (curPhoto - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length;
+        render();
+      });
+      document.getElementById('galleryNext').addEventListener('click', () => {
+        curPhoto = (curPhoto + 1) % GALLERY_PHOTOS.length;
+        render();
+      });
+    }
+    document.getElementById('galleryCloseBtn').addEventListener('click', () => {
+      overlay.style.display = 'none';
+      overlay.innerHTML = '';
+    });
+  }
+
+  render();
+  overlay.style.display = 'flex';
+
+  // Swipe support
+  let touchStartX = 0;
+  overlay.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, {passive: true});
+  overlay.addEventListener('touchend', e => {
+    if (!hasPhotos) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 60) {
+      if (dx < 0) curPhoto = (curPhoto + 1) % GALLERY_PHOTOS.length;
+      else curPhoto = (curPhoto - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length;
+      render();
+    }
+  });
+}
+
+// ============================================================
+// BACK BUTTON
+// ============================================================
+document.getElementById('hallBackBtn').addEventListener('click', () => {
+  currentHall = null;
+  showScreen('lobbyScreen');
+  renderLobby();
+});
+
+// ============================================================
+// INIT
+// ============================================================
+loadProgress();
+startLoading();
+renderLobby();
+</script>
+</body>
+</html>
